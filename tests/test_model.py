@@ -1,4 +1,4 @@
-"""Premiers tests : le modèle existe, prédit correctement et dépasse un seuil."""
+"""Tests : le pipeline tourne, le modèle existe, prédit juste et dépasse un seuil."""
 import json
 import subprocess
 import sys
@@ -9,8 +9,14 @@ sys.path.insert(0, str(ROOT / "src"))
 
 
 def setup_module():
-    # On ré-entraîne pour que le test ne dépende pas d'un fichier oublié.
-    subprocess.run([sys.executable, str(ROOT / "src" / "train.py")], check=True)
+    # On rejoue les 2 étapes du pipeline pour ne dépendre d'aucun fichier oublié.
+    for step in ("prepare.py", "train.py"):
+        subprocess.run([sys.executable, str(ROOT / "src" / step)], check=True)
+
+
+def test_data_files_exist():
+    assert (ROOT / "data" / "train.csv").exists()
+    assert (ROOT / "data" / "test.csv").exists()
 
 
 def test_model_file_exists():
