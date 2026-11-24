@@ -1,0 +1,11 @@
+
+.venv/
+__pycache__/
+.pytest_cache/
+.idea/
+hub_build/
+# MLflow : base locale des expériences (propre à chaque machine)
+mlflow.db
+mlruns/
+mlartifacts/
+# data/ et models/ sont ignorés par DVC lui-même (voir data/.gitignore, models/.gitignore)
