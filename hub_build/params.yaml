@@ -1,0 +1,8 @@
+# Hyperparamètres et réglages du TP1. On les sort du code pour pouvoir
+# les changer sans toucher au script (et plus tard les suivre avec DVC/MLflow).
+data:
+  test_size: 0.2
+  random_state: 42
+model:
+  C: 1.0
+  max_iter: 200
