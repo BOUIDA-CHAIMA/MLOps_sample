@@ -1,0 +1,58 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: src/prepare.py
+      hash: md5
+      md5: 7fcc401284e9ccee5c334013e4217ef5
+      size: 1037
+    params:
+      params.yaml:
+        data:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/test.csv
+      hash: md5
+      md5: f62eb59ab49d79c725d3982a6309f855
+      size: 648
+    - path: data/train.csv
+      hash: md5
+      md5: 2471b196482f8756104a193f2497d1e5
+      size: 2358
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/test.csv
+      hash: md5
+      md5: f62eb59ab49d79c725d3982a6309f855
+      size: 648
+    - path: data/train.csv
+      hash: md5
+      md5: 2471b196482f8756104a193f2497d1e5
+      size: 2358
+    - path: src/train.py
+      hash: md5
+      md5: d6405b1aabfe04cb12a3685299b67f66
+      size: 3036
+    params:
+      params.yaml:
+        model:
+          type: logistic_regression
+          logistic_regression:
+            C: 1.0
+            max_iter: 200
+          random_forest:
+            n_estimators: 50
+            max_depth: 4
+            random_state: 42
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 0e1870e3db98e0084a4b8547ad2191bf
+      size: 49
+    - path: models/model.joblib
+      hash: md5
+      md5: 0b28a7f3dbe5a903a14b29b96bb4e2af
+      size: 1623
