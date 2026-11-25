@@ -24,7 +24,7 @@ MODEL_REVISION = os.getenv("MODEL_REVISION", "main")
 app = FastAPI(
     title="Iris classifier API",
     description="TP3 MLOps : prédiction de l'espèce d'une fleur d'iris.",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 
