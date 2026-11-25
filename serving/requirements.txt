@@ -1,0 +1,8 @@
+# Dépendances de l'API UNIQUEMENT (pas de dvc, mlflow, pytest...) :
+# le bundle Vercel reste léger. Mêmes versions que l'entraînement
+# pour que le modèle se recharge sans surprise.
+fastapi==0.163.2
+numpy==2.3.5
+scikit-learn==1.7.2
+joblib==1.5.2
+huggingface_hub==2.4.0

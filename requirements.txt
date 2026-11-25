@@ -7,3 +7,7 @@ pytest==8.3.3
 huggingface_hub==2.4.0
 dvc==3.67.1
 mlflow==3.18.0
+# TP3 : pour lancer et tester l'API en local (Vercel n'utilise PAS ce fichier)
+fastapi==0.163.2
+httpx==0.28.1
+uvicorn==0.54.0
