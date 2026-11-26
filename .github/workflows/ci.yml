@@ -1,0 +1,57 @@
+# TP4 : intégration continue + déploiement continu.
+# À chaque push (et pull request) : on rejoue le pipeline, on vérifie la qualité,
+# on lance les tests. Sur main seulement, et SEULEMENT si tout est vert : on déploie.
+name: CI-CD   #nom du workflow
+
+on:    #déclencheur push ou pull request
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Pipeline, qualité et tests
+    runs-on: ubuntu-latest    #une machine Linux , prêtée par GitHub, effacée après chaque exécution
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Rejouer le pipeline DVC (prepare puis train)
+        # Le stockage DVC est sur le PC : pas de dvc pull possible ici.
+        # prepare.py regénère les données Iris, donc dvc repro suffit.
+        run: dvc repro
+
+      - name: Porte de qualité (accuracy >= 0.9)
+        run: python src/check_quality.py --min-accuracy 0.9
+
+      - name: Tests (entraînement + API)
+        run: pytest -q
+
+  deploy:
+    name: Déploiement Vercel (production)
+    needs: test                     # n'existe que si le job "test" est vert: deploy attend test , et ne démarre pas si test échoue
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer la CLI Vercel
+        run: npm install --global vercel@latest
+
+      - name: Déployer le dossier serving/
+        working-directory: serving
+        run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
