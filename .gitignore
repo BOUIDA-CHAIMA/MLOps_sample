@@ -9,3 +9,5 @@ mlflow.db
 mlruns/
 mlartifacts/
 # data/ et models/ sont ignorés par DVC lui-même (voir data/.gitignore, models/.gitignore)
+.vercel
+.env*

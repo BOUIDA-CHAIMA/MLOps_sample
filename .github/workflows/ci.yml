@@ -12,7 +12,7 @@ on:    #déclencheur push ou pull request
 jobs:
   test:
     name: Pipeline, qualité et tests
-    runs-on: ubuntu-latest    #une machine Linux , prêtée par GitHub, effacée après chaque exécution
+    runs-on: ubuntu-latest    #une VM Linux , prêtée par GitHub, effacée après chaque exécution
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -53,5 +53,4 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Déployer le dossier serving/
-        working-directory: serving
         run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
