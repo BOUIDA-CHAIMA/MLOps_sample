@@ -41,7 +41,7 @@ stages:
         model:
           type: logistic_regression
           logistic_regression:
-            C: 1.0
+            C: 0.001
             max_iter: 200
           random_forest:
             n_estimators: 50
@@ -50,9 +50,9 @@ stages:
     outs:
     - path: metrics.json
       hash: md5
-      md5: 0e1870e3db98e0084a4b8547ad2191bf
+      md5: 2051737621be65165a3a7ab9d8f1a14e
       size: 49
     - path: models/model.joblib
       hash: md5
-      md5: 0b28a7f3dbe5a903a14b29b96bb4e2af
+      md5: 58baca049bdef3b3fb7f2272e7d90a45
       size: 1623
