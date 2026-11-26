@@ -1,0 +1,18 @@
+{
+  "sepal_length": {
+    "mean": 5.8417,
+    "std": 0.8409
+  },
+  "sepal_width": {
+    "mean": 3.0483,
+    "std": 0.4485
+  },
+  "petal_length": {
+    "mean": 3.77,
+    "std": 1.7685
+  },
+  "petal_width": {
+    "mean": 1.205,
+    "std": 0.7627
+  }
+}

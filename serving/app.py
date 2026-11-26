@@ -1,4 +1,7 @@
-"""TP3 : servir le modèle Iris avec FastAPI (déployé sur Vercel).
+"""TP3 + TP5 : servir le modèle Iris avec FastAPI, et le surveiller.
+
+TP5 : l'API expose maintenant ses métriques sur /metrics (format Prometheus).
+Les métriques elles-mêmes sont définies dans monitoring.py.
 
 Le modèle n'est PAS dans le code : il est téléchargé depuis le Hugging Face Hub
 (notre registre de modèles) au premier appel, puis gardé en mémoire.
@@ -15,10 +18,13 @@ import time
 from functools import lru_cache
 
 import joblib
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 
-HF_REPO_ID = os.getenv("HF_REPO_ID", "BOUIDA/iris-classifier") #HuggingFace
+import monitoring
+
+HF_REPO_ID = os.getenv("HF_REPO_ID", "BOUIDA/iris-classifier")
 MODEL_REVISION = os.getenv("MODEL_REVISION", "main")
 
 app = FastAPI(
@@ -26,6 +32,25 @@ app = FastAPI(
     description="TP3 MLOps : prédiction de l'espèce d'une fleur d'iris.",
     version="1.1.0",
 )
+monitoring.MODEL_INFO.info({"repo": HF_REPO_ID, "revision": MODEL_REVISION})
+
+# Les seules adresses qu'on compte une par une. Le reste (fautes de frappe,
+# robots...) est rangé dans "autre" pour ne pas créer des milliers d'étiquettes.
+KNOWN_ENDPOINTS = {"/", "/health", "/predict", "/metrics"}
+
+
+@app.middleware("http")
+async def count_requests(request: Request, call_next):
+    """Un middleware s'exécute autour de CHAQUE requête : on compte le code de
+    réponse (200 = OK, 422 = entrée invalide, 500 = erreur du serveur...)."""
+    endpoint = request.url.path if request.url.path in KNOWN_ENDPOINTS else "autre"
+    try:
+        response = await call_next(request)
+    except Exception:
+        monitoring.HTTP_REQUESTS.labels(endpoint=endpoint, status="500").inc()
+        raise
+    monitoring.HTTP_REQUESTS.labels(endpoint=endpoint, status=str(response.status_code)).inc()
+    return response
 
 
 class IrisFeatures(BaseModel):
@@ -93,10 +118,20 @@ def predict(features: IrisFeatures) -> Prediction:
     ]]
     probas = model.predict_proba(x)[0]
     best = int(probas.argmax())
+    duration = time.perf_counter() - start
+
+    # TP5 : on enregistre l'espèce prédite, la durée et les mesures reçues.
+    monitoring.record_prediction(features.model_dump(), names[best], duration)
 
     return Prediction(
         species=names[best],
         probabilities={n: round(float(p), 4) for n, p in zip(names, probas)},
         model_version=f"{HF_REPO_ID}@{MODEL_REVISION}",
-        latency_ms=round((time.perf_counter() - start) * 1000, 2),
+        latency_ms=round(duration * 1000, 2),
     )
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    """Prometheus vient lire cette page toutes les 5 secondes (texte brut)."""
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

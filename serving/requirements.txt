@@ -6,3 +6,4 @@ numpy==2.3.5
 scikit-learn==1.7.2
 joblib==1.5.2
 huggingface_hub==2.4.0
+prometheus_client==0.26.0

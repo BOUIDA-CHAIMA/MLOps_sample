@@ -11,3 +11,5 @@ mlflow==3.18.0
 fastapi==0.163.2
 httpx==0.28.1
 uvicorn==0.54.0
+# TP5 : métriques Prometheus
+prometheus_client==0.26.0

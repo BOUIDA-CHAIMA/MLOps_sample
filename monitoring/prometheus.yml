@@ -1,0 +1,30 @@
+# TP5 : configuration de Prometheus (lancé en local sous Windows).
+# Prometheus va "scraper" (lire) l'URL /metrics de notre API toutes les 5 secondes
+# et garder l'historique de chaque valeur dans sa base de données.
+
+global:
+  scrape_interval: 5s        # toutes les combien de secondes on lit /metrics
+  evaluation_interval: 5s    # toutes les combien de secondes on vérifie les alertes
+
+rule_files:
+  - alerts.yml               # nos règles d'alerte (même dossier que ce fichier)
+
+scrape_configs:
+  - job_name: iris-api       # le nom qu'on verra dans Prometheus et Grafana
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:8000"]   # l'API lancée avec uvicorn (partie B)
+
+# ---------------------------------------------------------------------------
+# BONUS (partie G) : envoyer aussi les données vers Grafana Cloud (gratuit).
+# 1. Crée un compte sur grafana.com, ouvre ta "stack", puis Prometheus > Details.
+# 2. Copie l'URL "Remote Write Endpoint" et ton "Username / Instance ID".
+# 3. Crée un token avec le droit "metrics:write" (Access Policies).
+# 4. Enlève les # ci-dessous et remplace les 3 valeurs. Ne pousse JAMAIS le token
+#    sur GitHub : garde cette version modifiée uniquement sur ton PC.
+#
+# remote_write:
+#   - url: https://prometheus-prod-XX-prod-XX.grafana.net/api/prom/push
+#     basic_auth:
+#       username: "123456"
+#       password: "glc_ton_token_ici"

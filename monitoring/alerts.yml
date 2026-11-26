@@ -1,0 +1,33 @@
+# TP5 : règles d'alerte. Prometheus les vérifie en continu.
+# Une alerte passe "Pending" dès que la condition est vraie,
+# puis "Firing" si elle reste vraie pendant toute la durée "for".
+
+groups:
+  - name: iris-api
+    rules:
+      - alert: DeriveDesDonnees
+        expr: abs(iris_feature_drift_zscore) > 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dérive sur {{ $labels.feature }} (z-score = {{ $value }})"
+
+      - alert: TropDErreurs
+        # Part des requêtes /predict en erreur sur la dernière minute
+        expr: >
+          sum(rate(iris_http_requests_total{endpoint="/predict", status!="200"}[1m]))
+          / sum(rate(iris_http_requests_total{endpoint="/predict"}[1m])) > 0.1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Plus de 10 % des prédictions échouent"
+
+      - alert: APIInjoignable
+        expr: up{job="iris-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus n'arrive plus à lire /metrics"
